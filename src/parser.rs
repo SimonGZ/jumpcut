@@ -602,7 +602,24 @@ fn trim_centered_marks(line: &str) -> &str {
 }
 
 fn is_character(line: &str) -> bool {
-    !line.chars().any(char::is_lowercase)
+    let line = classifier_trimmed(line);
+    if line.starts_with('(') {
+        return !line.chars().any(char::is_lowercase);
+    }
+
+    let mut name = line.trim_end_matches('^').trim_end();
+    let mut stripped_extension = false;
+    while let Some(without_close) = name.strip_suffix(')') {
+        let Some(open) = without_close.rfind('(') else {
+            break;
+        };
+        name = without_close[..open].trim_end();
+        stripped_extension = true;
+    }
+    if stripped_extension && !name.chars().any(char::is_alphabetic) {
+        return !line.chars().any(char::is_lowercase);
+    }
+    !name.chars().any(char::is_lowercase)
 }
 
 fn is_parenthetical(line: &str) -> bool {

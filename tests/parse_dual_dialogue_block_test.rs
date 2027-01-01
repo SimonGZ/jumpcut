@@ -21,3 +21,24 @@ fn it_handles_basic_dual_dialogue() {
         "it should handle basic dual dialogue"
     );
 }
+
+#[test]
+fn it_handles_dual_dialogue_with_lowercase_character_extension() {
+    let text = "CASEY\nHello.\n\nMORGAN (quietly) ^\nHi.";
+    let expected = vec![Element::DualDialogueBlock(vec![
+        Element::DialogueBlock(vec![
+            Element::Character(p("CASEY"), blank_attributes()),
+            Element::Dialogue(p("Hello."), blank_attributes()),
+        ]),
+        Element::DialogueBlock(vec![
+            Element::Character(p("MORGAN (quietly)"), blank_attributes()),
+            Element::Dialogue(p("Hi."), blank_attributes()),
+        ]),
+    ])];
+
+    assert_eq!(
+        parse(text).elements,
+        expected,
+        "it should handle dual dialogue with a lowercase character extension"
+    );
+}
