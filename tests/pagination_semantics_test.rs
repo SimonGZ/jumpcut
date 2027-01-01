@@ -543,3 +543,13 @@ impl NormalizedElementExt for NormalizedElement {
         self
     }
 }
+
+#[test]
+fn nested_extensions_preserve_speaker_identity_for_continuations() {
+    let screenplay =
+        parse("MORGAN (on radio (filtered))\nHello.\n\nA beat.\n\nMORGAN\nAnyone there?");
+    let semantic = build_semantic_screenplay(normalize_screenplay("nested", &screenplay));
+    assert!(
+        matches!(semantic.units.last(), Some(SemanticUnit::Dialogue(unit)) if unit.should_append_contd)
+    );
+}

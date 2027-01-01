@@ -135,6 +135,7 @@ fn it_handles_character_extensions_in_any_case() {
         ("MORGAN (V.O.)", "Are you there?"),
         ("MORGAN (on the phone)", "Are you there?"),
         ("MORGAN (O.S., quietly)", "Are you there?"),
+        ("MORGAN (on radio (filtered)) (quietly)", "Are you there?"),
         ("HANS (on the radio)", "What was it you said?"),
     ] {
         let text = format!("{cue}\n{dialogue}");
@@ -152,18 +153,15 @@ fn it_handles_character_extensions_in_any_case() {
 }
 
 #[test]
-fn it_does_not_treat_a_non_alphabetic_name_with_an_extension_as_a_character() {
-    let text = "23 (quietly)\nAre you there?";
-    let expected = vec![Element::Action(
-        p("23 (quietly)\nAre you there?"),
-        blank_attributes(),
-    )];
-
-    assert_eq!(
-        parse(text).elements,
-        expected,
-        "it should not treat a non-alphabetic character name with an extension as a cue"
-    );
+fn implicit_character_names_require_a_letter_outside_extensions() {
+    for cue in ["23", "23 (QUIETLY)", "23 (quietly)", "(QUIETLY)", "..."] {
+        let text = format!("{cue}\nAre you there?");
+        assert_eq!(
+            parse(&text).elements,
+            vec![Element::Action(p(&text), blank_attributes())],
+            "{cue}"
+        );
+    }
 }
 
 #[test]

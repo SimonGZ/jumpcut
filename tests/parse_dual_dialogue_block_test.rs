@@ -24,7 +24,6 @@ fn it_handles_basic_dual_dialogue() {
 
 #[test]
 fn it_handles_dual_dialogue_with_lowercase_character_extension() {
-    let text = "CASEY\nHello.\n\nMORGAN (quietly) ^\nHi.";
     let expected = vec![Element::DualDialogueBlock(vec![
         Element::DialogueBlock(vec![
             Element::Character(p("CASEY"), blank_attributes()),
@@ -36,9 +35,8 @@ fn it_handles_dual_dialogue_with_lowercase_character_extension() {
         ]),
     ])];
 
-    assert_eq!(
-        parse(text).elements,
-        expected,
-        "it should handle dual dialogue with a lowercase character extension"
-    );
+    for suffix in ["^", "^  ", "^\t"] {
+        let text = format!("CASEY\nHello.\n\nMORGAN (quietly) {suffix}\nHi.");
+        assert_eq!(parse(&text).elements, expected, "{suffix:?}");
+    }
 }

@@ -375,7 +375,7 @@ fn render_scene_heading(text: &ElementText, attributes: &Attributes) -> String {
 
 fn render_character(text: &ElementText, dual: bool) -> String {
     let rendered = render_element_text(text);
-    let mut cue = if character_requires_force(&rendered) {
+    let mut cue = if !crate::parser::is_character(&rendered) {
         format!("@{rendered}")
     } else {
         rendered
@@ -542,10 +542,6 @@ fn scene_heading_requires_force(text: &str) -> bool {
         || uppercase.starts_with("I/E")
         || uppercase.starts_with("INT./EXT")
         || uppercase.starts_with("EXT./INT"))
-}
-
-fn character_requires_force(text: &str) -> bool {
-    !text.chars().any(|ch| ch.is_alphabetic()) || text != text.to_uppercase()
 }
 
 fn action_requires_force(text: &str) -> bool {

@@ -246,3 +246,11 @@ fn imported_fdx_title_overflow_pages_normalize_tabs_before_fountain_export() {
     assert!(fountain.contains("**ALAN**"));
     assert!(fountain.contains("Late 30s, anxious unemployed stay-at-home dad."));
 }
+
+#[test]
+fn forced_numeric_cues_round_trip_with_uppercase_extensions() {
+    let screenplay = parse("@23 (QUIETLY)\nHello.");
+    let rendered = screenplay.to_fountain();
+    assert!(rendered.contains("@23 (QUIETLY)"));
+    assert_eq!(parse(&rendered).elements, screenplay.elements);
+}

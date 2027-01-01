@@ -2,6 +2,7 @@ use std::collections::BTreeSet;
 
 use super::fixtures::{NormalizedElement, NormalizedScreenplay};
 use super::policy::PaginationPolicy;
+use crate::parser::strip_trailing_speaker_extensions;
 use crate::render_attributes::RenderAttributes;
 use crate::styled_text::StyledText;
 
@@ -481,17 +482,4 @@ fn strip_trailing_contd(text: &str) -> &str {
 fn speaker_excludes_contd(text: &str) -> bool {
     let upper = text.trim_end().to_ascii_uppercase();
     upper.contains("(V.O.)") || upper.contains("(V.O)")
-}
-
-fn strip_trailing_speaker_extensions(text: &str) -> &str {
-    let mut current = text.trim_end();
-
-    while current.ends_with(')') {
-        let Some(open_paren) = current.rfind('(') else {
-            break;
-        };
-        current = current[..open_paren].trim_end();
-    }
-
-    current
 }

@@ -601,25 +601,31 @@ fn trim_centered_marks(line: &str) -> &str {
         .trim()
 }
 
-fn is_character(line: &str) -> bool {
-    let line = classifier_trimmed(line);
-    if line.starts_with('(') {
-        return !line.chars().any(char::is_lowercase);
-    }
+pub(crate) fn is_character(line: &str) -> bool {
+    let cue = classifier_trimmed(line).trim_end_matches('^');
+    let name = strip_trailing_speaker_extensions(cue);
+    !name.chars().any(char::is_lowercase) && name.chars().any(char::is_alphabetic)
+}
 
-    let mut name = line.trim_end_matches('^').trim_end();
-    let mut stripped_extension = false;
-    while let Some(without_close) = name.strip_suffix(')') {
-        let Some(open) = without_close.rfind('(') else {
-            break;
-        };
-        name = without_close[..open].trim_end();
-        stripped_extension = true;
+/// Strip only complete trailing groups, including nested parentheticals.
+pub(crate) fn strip_trailing_speaker_extensions(text: &str) -> &str {
+    let mut name = text.trim_end();
+    'extensions: while let Some(prefix) = name.strip_suffix(')') {
+        let mut depth = 0;
+        for (index, ch) in prefix.char_indices().rev() {
+            match ch {
+                ')' => depth += 1,
+                '(' if depth == 0 => {
+                    name = prefix[..index].trim_end();
+                    continue 'extensions;
+                }
+                '(' => depth -= 1,
+                _ => {}
+            }
+        }
+        break;
     }
-    if stripped_extension && !name.chars().any(char::is_alphabetic) {
-        return !line.chars().any(char::is_lowercase);
-    }
-    !name.chars().any(char::is_lowercase)
+    name
 }
 
 fn is_parenthetical(line: &str) -> bool {
@@ -703,7 +709,7 @@ fn make_synopsis(line: ElementText, _: Attributes) -> Element {
 fn make_dialogue_block(hunk: Vec<&str>) -> Element {
     let mut elements = Vec::with_capacity(hunk.len());
     let raw_name: &str = hunk[0];
-    let clean_name: &str = trim_classifier_edges(raw_name)
+    let clean_name: &str = classifier_trimmed(raw_name)
         .trim_start_matches('@')
         .trim_end_matches('^')
         .trim();
