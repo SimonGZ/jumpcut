@@ -130,6 +130,133 @@ fn it_ignores_a_single_space_when_forcing_blank_lines() {
 }
 
 #[test]
+fn it_handles_character_extensions_in_any_case() {
+    for (cue, dialogue) in [
+        ("MORGAN (V.O.)", "Are you there?"),
+        ("MORGAN (on the phone)", "Are you there?"),
+        ("MORGAN (O.S., quietly)", "Are you there?"),
+        ("HANS (on the radio)", "What was it you said?"),
+    ] {
+        let text = format!("{cue}\n{dialogue}");
+        let expected = vec![Element::DialogueBlock(vec![
+            Element::Character(p(cue), blank_attributes()),
+            Element::Dialogue(p(dialogue), blank_attributes()),
+        ])];
+
+        assert_eq!(
+            parse(&text).elements,
+            expected,
+            "it should handle the character extension in {cue}"
+        );
+    }
+}
+
+#[test]
+fn it_does_not_treat_a_non_alphabetic_name_with_an_extension_as_a_character() {
+    let text = "23 (quietly)\nAre you there?";
+    let expected = vec![Element::Action(
+        p("23 (quietly)\nAre you there?"),
+        blank_attributes(),
+    )];
+
+    assert_eq!(
+        parse(text).elements,
+        expected,
+        "it should not treat a non-alphabetic character name with an extension as a cue"
+    );
+}
+
+#[test]
+fn it_handles_an_alphanumeric_character_name_with_an_extension() {
+    let text = "R2D2 (beeping)\nAre you there?";
+    let expected = vec![Element::DialogueBlock(vec![
+        Element::Character(p("R2D2 (beeping)"), blank_attributes()),
+        Element::Dialogue(p("Are you there?"), blank_attributes()),
+    ])];
+
+    assert_eq!(
+        parse(text).elements,
+        expected,
+        "it should treat a character name containing letters as a cue"
+    );
+}
+
+#[test]
+fn it_handles_multiple_character_extensions() {
+    let text = "CASEY (V.O.) (quietly)\nAre you there?";
+    let expected = vec![Element::DialogueBlock(vec![
+        Element::Character(p("CASEY (V.O.) (quietly)"), blank_attributes()),
+        Element::Dialogue(p("Are you there?"), blank_attributes()),
+    ])];
+
+    assert_eq!(
+        parse(text).elements,
+        expected,
+        "it should handle multiple character extensions"
+    );
+}
+
+#[test]
+fn it_does_not_treat_a_lowercase_name_with_an_extension_as_a_character() {
+    let text = "Casey (V.O.)\nAre you there?";
+    let expected = vec![Element::Action(
+        p("Casey (V.O.)\nAre you there?"),
+        blank_attributes(),
+    )];
+
+    assert_eq!(
+        parse(text).elements,
+        expected,
+        "it should not treat a lowercase character name with an extension as a cue"
+    );
+}
+
+#[test]
+fn it_does_not_treat_a_parenthetical_only_line_as_a_character() {
+    let text = "(quietly)\nAre you there?";
+    let expected = vec![Element::Action(
+        p("(quietly)\nAre you there?"),
+        blank_attributes(),
+    )];
+
+    assert_eq!(
+        parse(text).elements,
+        expected,
+        "it should not treat a parenthetical-only line as a character cue"
+    );
+}
+
+#[test]
+fn it_handles_forced_character_names_with_extensions() {
+    let text = "@Casey (V.O.)\nAre you there?";
+    let expected = vec![Element::DialogueBlock(vec![
+        Element::Character(p("Casey (V.O.)"), blank_attributes()),
+        Element::Dialogue(p("Are you there?"), blank_attributes()),
+    ])];
+
+    assert_eq!(
+        parse(text).elements,
+        expected,
+        "it should handle forced character names with extensions"
+    );
+}
+
+#[test]
+fn it_does_not_treat_action_with_parentheses_as_a_character() {
+    let text = "The guard (a tall man) nods.\nHe leaves.";
+    let expected = vec![Element::Action(
+        p("The guard (a tall man) nods.\nHe leaves."),
+        blank_attributes(),
+    )];
+
+    assert_eq!(
+        parse(text).elements,
+        expected,
+        "it should not treat action text containing parentheses as a character cue"
+    );
+}
+
+#[test]
 fn it_handles_forced_character_names() {
     let text = "\n@McGregor\nWhat the fuck!?";
     let expected = vec![Element::DialogueBlock(vec![
