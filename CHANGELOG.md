@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+## [2.1.1] - 2026-12-31
+
 ### Fixed
 - Recognize character cues whose trailing parenthetical extensions contain lowercase letters or nested parentheses.
 - Require a letter in unforced character names and preserve forced numeric cues on Fountain export.
